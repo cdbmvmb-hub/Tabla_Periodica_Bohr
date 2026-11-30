@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio FyQ 3.º ESO · Modelo de Bohr y Tabla Periódica</title>
+  <style>
+    :root {
+      --bg-lienzo: #fcfce8;
+      --panel-amarillo: #fcf89c;
+      --borde-oscuro: #1e293b;
+      --proton: #e86228;
+      --neutron: #64748b;
+      --electron-interno: #2563eb;
+      --electron-valencia: #f59e0b;
+      --electron-valencia-borde: #b45309;
+      --texto-principal: #0f172a;
+      --texto-secundario: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-lienzo);
+      color: var(--texto-principal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header span.badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .contenedor-principal {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .contenedor-principal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-phet {
+      background-color: var(--panel-amarillo);
+      border: 2px solid var(--borde-oscuro);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 3px 0 rgba(30, 41, 59, 0.2);
+    }
+
+    .panel-titulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid rgba(30, 41, 59, 0.2);
+      padding-bottom: 6px;
+    }
+
+    .zona-atomo {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .barra-superior-atomo {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .leyenda-particulas {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 245px;
+    }
+
+    .fila-particula {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bolitas-muestra {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bola {
+      display: inline-block;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .bola-p {
+      width: 15px;
+      height: 15px;
+      background: radial-gradient(circle at 30% 30%, #ff9e6d, var(--proton));
+    }
+
+    .bola-n {
+      width: 15px;
+      height: 15px;
+      background: radial-gradient(circle at 30% 30%, #cbd5e1, var(--neutron));
+    }
+
+    .bola-e {
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle at 30% 30%, #93c5fd, var(--electron-interno));
+    }
+
+    .bola-ev {
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle at 30% 30%, #fde68a, var(--electron-valencia));
+      border: 1.5px solid var(--electron-valencia-borde);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+    }
+
+    .estado-atomo-box {
+      text-align: right;
+    }
+
+    .estado-atomo-box .tipo-carga {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .estado-atomo-box .grupo-pill {
+      display: inline-block;
+      margin-top: 4px;
+      background: #1e293b;
+      color: #fde047;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .lienzo-bohr-wrapper {
+      background: radial-gradient(circle at center, #ffffff 0%, #fcfce8 78%);
+      border: 2px dashed rgba(30, 41, 59, 0.25);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    svg#svg-bohr {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .controles-bohr {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--borde-oscuro);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .capas-texto {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .capas-texto span.val-highlight {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .toggle-etiquetas {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .panel-prediccion {
+      background: #ffffff;
+      border: 2px solid var(--borde-oscuro);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 3px 0 rgba(30, 41, 59, 0.15);
+    }
+
+    .panel-prediccion h2 {
+      font-size: 1rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-prediccion p.instruccion {
+      font-size: 0.85rem;
+      color: var(--texto-secundario);
+      margin-bottom: 10px;
+    }
+
+    .grid-preguntas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .campo-pregunta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .campo-pregunta label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .campo-pregunta select {
+      padding: 6px 8px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    .botones-prediccion {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button.btn {
+      border: 1.5px solid var(--borde-oscuro);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    button.btn:active {
+      transform: translateY(1px);
+    }
+
+    button.btn-comprobar {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    button.btn-reto {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .feedback-prediccion {
+      margin-top: 10px;
+      font-size: 0.87rem;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback-ok {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1.5px solid #22c55e;
+    }
+
+    .feedback-error {
+      display: block;
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1.5px solid #ef4444;
+    }
+
+    .feedback-aviso {
+      display: block;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1.5px solid #f59e0b;
+    }
+
+    .feedback-prediccion ul {
+      margin-top: 6px;
+      margin-left: 18px;
+    }
+
+    .feedback-prediccion li {
+      margin-bottom: 3px;
+    }
+
+    .zona-derecha {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabla-periodica-grid {
+      display: grid;
+      grid-template-columns: 24px repeat(18, minmax(22px, 1fr));
+      gap: 3px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .cabecera-grupo {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #334155;
+      padding-bottom: 2px;
+    }
+
+    .etiqueta-periodo {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #1e293b;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 4px;
+      padding: 4px 0;
+    }
+
+    .celda-el {
+      background: #ffffff;
+      border: 1.5px solid #334155;
+      border-radius: 4px;
+      padding: 3px 1px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 36px;
+    }
+
+    .celda-el:hover {
+      transform: scale(1.12);
+      z-index: 5;
+      border-color: #000;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .celda-el.activo {
+      background: #fb7185 !important;
+      color: #000000 !important;
+      border: 2px solid #000000;
+      transform: scale(1.12);
+      z-index: 6;
+      box-shadow: 0 0 0 2px #fde047;
+    }
+
+    .fam-alcalino { background: #fed7aa; }
+    .fam-alcalinoterreo { background: #fef08a; }
+    .fam-transicion { background: #e2e8f0; }
+    .fam-tero { background: #d9f99d; }
+    .fam-carbonoideo { background: #bbf7d0; }
+    .fam-nitrogenoideo { background: #a7f3d0; }
+    .fam-anfigeno { background: #bae6fd; }
+    .fam-halogeno { background: #ddd6fe; }
+    .fam-gasnoble { background: #fbcfe8; }
+    .fam-hidrogeno { background: #fed7aa; }
+
+    .celda-el .z-num {
+      font-size: 0.58rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .celda-el .simb {
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .leyenda-familias {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+      font-size: 0.72rem;
+    }
+
+    .tag-fam {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(30, 41, 59, 0.35);
+      font-weight: 600;
+    }
+
+    .ficha-inferior {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 560px) {
+      .ficha-inferior {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .casilla-phet-grande {
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 165px;
+    }
+
+    .casilla-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .casilla-top .masa-num { color: #0f172a; }
+    .casilla-top .carga-num { color: #16a34a; }
+
+    .casilla-centro {
+      text-align: center;
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 4px 0;
+    }
+
+    .casilla-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .casilla-bottom .z-grande {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--proton);
+      line-height: 1;
+    }
+
+    .casilla-bottom .nombre-el {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .tarjeta-muestra-real {
+      background: #ffffff;
+      border: 2px solid var(--borde-oscuro);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muestra-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .muestra-foto-box {
+      width: 100%;
+      height: 125px;
+      background: #0f172a;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .muestra-foto-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .muestra-fallback {
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .datos-resumen {
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚛️ Explorador de Átomos y Tabla Periódica · Modelo de Bohr</h1>
+    <span class="badge">3.º ESO · Períodos 1 al 4 (Preguntas sobre Períodos 1-3)</span>
+  </header>
+
+  <main class="contenedor-principal">
+    <section class="zona-atomo">
+      <div class="barra-superior-atomo">
+        <div class="panel-phet leyenda-particulas">
+          <div class="fila-particula">
+            <span>Protones (<span id="count-p">3</span>):</span>
+            <div class="bolitas-muestra">
+              <span class="bola bola-p"></span><span class="bola bola-p"></span><span class="bola bola-p"></span>
+            </div>
+          </div>
+          <div class="fila-particula">
+            <span>Neutrones (<span id="count-n">4</span>):</span>
+            <div class="bolitas-muestra">
+              <span class="bola bola-n"></span><span class="bola bola-n"></span><span class="bola bola-n"></span>
+            </div>
+          </div>
+          <div class="fila-particula">
+            <span>Electrones internos (<span id="count-ei">2</span>):</span>
+            <div class="bolitas-muestra">
+              <span class="bola bola-e"></span><span class="bola bola-e"></span>
+            </div>
+          </div>
+          <div class="fila-particula">
+            <span>Electrones de valencia (<span id="count-ev">1</span>):</span>
+            <div class="bolitas-muestra">
+              <span class="bola bola-ev"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="estado-atomo-box">
+          <div class="tipo-carga">Átomo neutro</div>
+          <div class="grupo-pill" id="badge-familia">Grupo 1 · Alcalinos</div>
+        </div>
+      </div>
+
+      <div class="lienzo-bohr-wrapper">
+        <svg id="svg-bohr" viewBox="0 0 460 430" aria-label="Diagrama atómico de Bohr"></svg>
+      </div>
+
+      <div class="controles-bohr">
+        <div class="capas-texto">
+          Distribución por capas: <span id="texto-capas">2, 1</span> &nbsp;|&nbsp;
+          Valencia: <span class="val-highlight" id="texto-valencia">1 e⁻</span>
+        </div>
+        <label class="toggle-etiquetas">
+          <input type="checkbox" id="chk-ocultar-pistas" />
+          Modo examen (ocultar capas antes de predecir)
+        </label>
+      </div>
+
+      <div class="panel-prediccion">
+        <h2>
+          <span>🧠 Reto de predicción (Períodos 1, 2 y 3)</span>
+          <span style="font-size:0.82rem; color:#2563eb;" id="elemento-objetivo-label">Elemento: Litio (Li)</span>
+        </h2>
+        <p class="instruccion">
+          Señala un elemento de los <strong>3 primeros períodos</strong> (Z = 1 a 18) o pulsa <strong>Elemento aleatorio</strong>, haz tu predicción y comprueba la explicación:
+        </p>
+
+        <div class="grid-preguntas">
+          <div class="campo-pregunta">
+            <label for="pred-capas">1. ¿Cuántas capas electrónicas tiene? (Período)</label>
+            <select id="pred-capas">
+              <option value="">-- Elige --</option>
+              <option value="1">1 capa (Período 1)</option>
+              <option value="2">2 capas (Período 2)</option>
+              <option value="3">3 capas (Período 3)</option>
+            </select>
+          </div>
+
+          <div class="campo-pregunta">
+            <label for="pred-valencia">2. ¿Cuántos electrones de valencia tiene?</label>
+            <select id="pred-valencia">
+              <option value="">-- Elige --</option>
+              <option value="1">1 electrón</option>
+              <option value="2">2 electrones</option>
+              <option value="3">3 electrones</option>
+              <option value="4">4 electrones</option>
+              <option value="5">5 electrones</option>
+              <option value="6">6 electrones</option>
+              <option value="7">7 electrones</option>
+              <option value="8">8 electrones</option>
+            </select>
+          </div>
+
+          <div class="campo-pregunta">
+            <label for="pred-ion">3. Según la regla del octeto, ¿qué hará?</label>
+            <select id="pred-ion">
+              <option value="">-- Elige --</option>
+              <option value="pierde">Pierde electrones → Catión (+)</option>
+              <option value="gana">Gana electrones → Anión (−)</option>
+              <option value="estable">Ya es estable (Gas noble)</option>
+              <option value="comparte">Suele compartir electrones (Covalente)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="botones-prediccion">
+          <button type="button" class="btn btn-comprobar" id="btn-comprobar">Comprobar y explicar</button>
+          <button type="button" class="btn btn-reto" id="btn-aleatorio">🎲 Elemento aleatorio (Períodos 1-3)</button>
+        </div>
+
+        <div id="feedback-prediccion" class="feedback-prediccion"></div>
+      </div>
+    </section>
+
+    <section class="zona-derecha">
+      <div class="panel-phet">
+        <div class="panel-titulo">
+          <span>Tabla periódica (4 primeros períodos)</span>
+          <span style="font-size:0.8rem; font-weight:600;">Haz clic o pasa el ratón por un elemento</span>
+        </div>
+
+        <div id="tabla-periodica" class="tabla-periodica-grid"></div>
+
+        <div class="leyenda-familias">
+          <span class="tag-fam fam-alcalino">G1: Alcalinos</span>
+          <span class="tag-fam fam-alcalinoterreo">G2: Alcalinotérreos</span>
+          <span class="tag-fam fam-transicion">G3-12: Metales de transición</span>
+          <span class="tag-fam fam-tero">G13: Térreos</span>
+          <span class="tag-fam fam-carbonoideo">G14: Carbonoideos</span>
+          <span class="tag-fam fam-nitrogenoideo">G15: Nitrogenoideos</span>
+          <span class="tag-fam fam-anfigeno">G16: Anfígenos</span>
+          <span class="tag-fam fam-halogeno">G17: Halógenos</span>
+          <span class="tag-fam fam-gasnoble">G18: Gases nobles</span>
+        </div>
+      </div>
+
+      <div class="panel-phet">
+        <div class="panel-titulo">
+          <span>Símbolo y muestra real en la naturaleza</span>
+          <span style="font-size:0.78rem; color:#475569;">Fuente: periodictable.com</span>
+        </div>
+
+        <div class="ficha-inferior">
+          <div class="casilla-phet-grande">
+            <div class="casilla-top">
+              <span class="masa-num" id="card-masa">7</span>
+              <span class="carga-num">0</span>
+            </div>
+            <div class="casilla-centro" id="card-simbolo">Li</div>
+            <div class="casilla-bottom">
+              <span class="z-grande" id="card-z">3</span>
+              <span class="nombre-el" id="card-nombre">Litio</span>
+            </div>
+          </div>
+
+          <div class="tarjeta-muestra-real">
+            <div class="muestra-header">
+              <span id="foto-titulo">Muestra real: Litio (Li)</span>
+              <a id="foto-enlace" href="https://periodictable.com/Elements/003/index.html" target="_blank" rel="noopener" style="font-size:0.75rem; color:#2563eb;">Ver ficha ↗</a>
+            </div>
+
+            <div class="muestra-foto-box" id="foto-box">
+              <img id="foto-elemento" src="https://periodictable.com/Samples/003.3/s9s.JPG" alt="Muestra real del elemento" />
+            </div>
+
+            <div class="datos-resumen" id="resumen-elemento">
+              <strong>Grupo 1 (Alcalinos) · Período 2.</strong> Tiene 1 electrón de valencia (color dorado). Tiende a perder 1 e⁻ formando el catión <strong>Li⁺</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ELEMENTOS = [
+      { z: 1,  s: "H",  nombre: "Hidrógeno", masa: 1,  p: 1, g: 1,  familia: "No metal (Grupo 1)", claseFam: "fam-hidrogeno", capas: [1], val: 1, conducta: "comparte", ion: "Suele compartir su único electrón (o perderlo formando H⁺)", motivoOcteto: "Con solo 1 electrón en la primera capa (donde caben máximo 2), tiende a compartirlo para completar el dueto como el Helio (He).", img: "https://periodictable.com/Samples/001.x3/s9s.JPG" },
+      { z: 2,  s: "He", nombre: "Helio",     masa: 4,  p: 1, g: 18, familia: "Grupo 18 · Gases nobles", claseFam: "fam-gasnoble", capas: [2], val: 2, conducta: "estable", ion: "No gana ni pierde electrones (capa completa con 2 e⁻)", motivoOcteto: "La primera capa admite como máximo 2 electrones; al tenerla llena, es un gas noble muy estable y no aparece combinado.", img: "https://periodictable.com/Samples/002.6/s9s.JPG" },
+
+      { z: 3,  s: "Li", nombre: "Litio",     masa: 7,  p: 2, g: 1,  familia: "Grupo 1 · Alcalinos", claseFam: "fam-alcalino", capas: [2, 1], val: 1, conducta: "pierde", ion: "Pierde 1 e⁻ → Catión Li⁺", motivoOcteto: "Tiene 1 electrón de valencia: le resulta mucho más fácil perder ese electrón y quedarse con 2 en su capa interior (como el Helio) que ganar 7.", img: "https://periodictable.com/Samples/003.3/s9s.JPG" },
+      { z: 4,  s: "Be", nombre: "Berilio",   masa: 9,  p: 2, g: 2,  familia: "Grupo 2 · Alcalinotérreos", claseFam: "fam-alcalinoterreo", capas: [2, 2], val: 2, conducta: "pierde", ion: "Pierde 2 e⁻ → Catión Be²⁺", motivoOcteto: "Tiene 2 electrones de valencia: al ser un metal del grupo 2, pierde esos 2 electrones para quedarse con la estructura estable del Helio (2 e⁻).", img: "https://periodictable.com/Samples/004.1/s9s.JPG" },
+      { z: 5,  s: "B",  nombre: "Boro",      masa: 11, p: 2, g: 13, familia: "Grupo 13 · Térreos", claseFam: "fam-tero", capas: [2, 3], val: 3, conducta: "comparte", ion: "Suele compartir sus 3 e⁻ de valencia", motivoOcteto: "Al tener 3 electrones en su última capa y ser un semimetal pequeño, comparte electrones formando enlaces covalentes.", img: "https://periodictable.com/Samples/005.6/s9s.JPG" },
+      { z: 6,  s: "C",  nombre: "Carbono",   masa: 12, p: 2, g: 14, familia: "Grupo 14 · Carbonoideos", claseFam: "fam-carbonoideo", capas: [2, 4], val: 4, conducta: "comparte", ion: "Comparte sus 4 e⁻ de valencia (enlaces covalentes)", motivoOcteto: "Tiene 4 electrones de valencia (justo la mitad de 8): ni gana 4 ni pierde 4, sino que los comparte con otros átomos.", img: "https://periodictable.com/Samples/006.x4/s9s.JPG" },
+      { z: 7,  s: "N",  nombre: "Nitrógeno", masa: 14, p: 2, g: 15, familia: "Grupo 15 · Nitrogenoideos", claseFam: "fam-nitrogenoideo", capas: [2, 5], val: 5, conducta: "gana", ion: "Gana 3 e⁻ → Anión N³⁻ (o comparte 3)", motivoOcteto: "Tiene 5 electrones de valencia: es un no metal y le faltan 3 electrones para alcanzar los 8 del Neón.", img: "https://periodictable.com/Samples/007.9/s9s.JPG" },
+      { z: 8,  s: "O",  nombre: "Oxígeno",   masa: 16, p: 2, g: 16, familia: "Grupo 16 · Anfígenos", claseFam: "fam-anfigeno", capas: [2, 6], val: 6, conducta: "gana", ion: "Gana 2 e⁻ → Anión O²⁻", motivoOcteto: "Tiene 6 electrones de valencia: como no metal, gana los 2 electrones que le faltan para llegar a 8 (estructura del Neón).", img: "https://periodictable.com/Samples/008.10/s9s.JPG" },
+      { z: 9,  s: "F",  nombre: "Flúor",     masa: 19, p: 2, g: 17, familia: "Grupo 17 · Halógenos", claseFam: "fam-halogeno", capas: [2, 7], val: 7, conducta: "gana", ion: "Gana 1 e⁻ → Anión F⁻", motivoOcteto: "Tiene 7 electrones de valencia: solo necesita ganar 1 electrón para completar su octeto (8 e⁻) como el Neón.", img: "https://periodictable.com/Samples/009.4/s9s.JPG" },
+      { z: 10, s: "Ne", nombre: "Neón",      masa: 20, p: 2, g: 18, familia: "Grupo 18 · Gases nobles", claseFam: "fam-gasnoble", capas: [2, 8], val: 8, conducta: "estable", ion: "No gana ni pierde electrones (octeto completo: 8 e⁻)", motivoOcteto: "Ya tiene 8 electrones en su última capa, por lo que cumple la regla del octeto y no necesita combinarse con otros átomos.", img: "https://periodictable.com/Samples/010.7/s9s.JPG" },
+
+      { z: 11, s: "Na", nombre: "Sodio",     masa: 23, p: 3, g: 1,  familia: "Grupo 1 · Alcalinos", claseFam: "fam-alcalino", capas: [2, 8, 1], val: 1, conducta: "pierde", ion: "Pierde 1 e⁻ → Catión Na⁺", motivoOcteto: "Tiene 1 electrón en su tercera capa: al perderlo deja completa su segunda capa con 8 electrones, igual que el Neón.", img: "https://periodictable.com/Samples/011.9/s9s.JPG" },
+      { z: 12, s: "Mg", nombre: "Magnesio",  masa: 24, p: 3, g: 2,  familia: "Grupo 2 · Alcalinotérreos", claseFam: "fam-alcalinoterreo", capas: [2, 8, 2], val: 2, conducta: "pierde", ion: "Pierde 2 e⁻ → Catión Mg²⁺", motivoOcteto: "Es un metal con 2 electrones de valencia: pierde esos 2 electrones y alcanza la configuración estable (2, 8) del Neón.", img: "https://periodictable.com/Samples/012.15/s9s.JPG" },
+      { z: 13, s: "Al", nombre: "Aluminio",  masa: 27, p: 3, g: 13, familia: "Grupo 13 · Térreos", claseFam: "fam-tero", capas: [2, 8, 3], val: 3, conducta: "pierde", ion: "Pierde 3 e⁻ → Catión Al³⁺", motivoOcteto: "Es un metal con 3 electrones en la tercera capa: pierde esos 3 electrones (más fácil que ganar 5) y adquiere estructura de Neón (2, 8).", img: "https://periodictable.com/Samples/013.21/s9s.JPG" },
+      { z: 14, s: "Si", nombre: "Silicio",   masa: 28, p: 3, g: 14, familia: "Grupo 14 · Carbonoideos", claseFam: "fam-carbonoideo", capas: [2, 8, 4], val: 4, conducta: "comparte", ion: "Comparte sus 4 e⁻ de valencia (enlaces covalentes)", motivoOcteto: "Tiene 4 electrones de valencia (como el Carbono): comparte electrones para rodearse de 8.", img: "https://periodictable.com/Samples/014.12/s9s.JPG" },
+      { z: 15, s: "P",  nombre: "Fósforo",   masa: 31, p: 3, g: 15, familia: "Grupo 15 · Nitrogenoideos", claseFam: "fam-nitrogenoideo", capas: [2, 8, 5], val: 5, conducta: "gana", ion: "Gana 3 e⁻ → Anión P³⁻ (o comparte)", motivoOcteto: "Es un no metal con 5 electrones de valencia: gana 3 electrones para llegar a 8 en la tercera capa (como el Argón).", img: "https://periodictable.com/Samples/015.4/s9s.JPG" },
+      { z: 16, s: "S",  nombre: "Azufre",    masa: 32, p: 3, g: 16, familia: "Grupo 16 · Anfígenos", claseFam: "fam-anfigeno", capas: [2, 8, 6], val: 6, conducta: "gana", ion: "Gana 2 e⁻ → Anión S²⁻", motivoOcteto: "Es un no metal con 6 electrones de valencia: gana 2 electrones para completar 8 en su capa externa (como el Argón).", img: "https://periodictable.com/Samples/016.12/s9s.JPG" },
+      { z: 17, s: "Cl", nombre: "Cloro",     masa: 35, p: 3, g: 17, familia: "Grupo 17 · Halógenos", claseFam: "fam-halogeno", capas: [2, 8, 7], val: 7, conducta: "gana", ion: "Gana 1 e⁻ → Anión Cl⁻", motivoOcteto: "Tiene 7 electrones de valencia: gana 1 electrón y completa su octeto (2, 8, 8) como el gas noble Argón.", img: "https://periodictable.com/Samples/017.3/s9s.JPG" },
+      { z: 18, s: "Ar", nombre: "Argón",     masa: 40, p: 3, g: 18, familia: "Grupo 18 · Gases nobles", claseFam: "fam-gasnoble", capas: [2, 8, 8], val: 8, conducta: "estable", ion: "No gana ni pierde electrones (octeto completo: 8 e⁻)", motivoOcteto: "Tiene 8 electrones en su última capa (2, 8, 8), por lo que ya es estable como todo gas noble.", img: "https://periodictable.com/Samples/018.7/s9s.JPG" },
+
+      { z: 19, s: "K",  nombre: "Potasio",   masa: 39, p: 4, g: 1,  familia: "Grupo 1 · Alcalinos", claseFam: "fam-alcalino", capas: [2, 8, 8, 1], val: 1, conducta: "pierde", ion: "Pierde 1 e⁻ → Catión K⁺", motivoOcteto: "Tiene 1 electrón de valencia en la 4.ª capa y lo pierde para quedar con estructura estable (2, 8, 8).", img: "https://periodictable.com/Samples/019.6/s9s.JPG" },
+      { z: 20, s: "Ca", nombre: "Calcio",    masa: 40, p: 4, g: 2,  familia: "Grupo 2 · Alcalinotérreos", claseFam: "fam-alcalinoterreo", capas: [2, 8, 8, 2], val: 2, conducta: "pierde", ion: "Pierde 2 e⁻ → Catión Ca²⁺", motivoOcteto: "Tiene 2 electrones de valencia en la 4.ª capa y los pierde para quedar como el Argón (2, 8, 8).", img: "https://periodictable.com/Samples/020.6/s9s.JPG" },
+      { z: 21, s: "Sc", nombre: "Escandio",  masa: 45, p: 4, g: 3,  familia: "Grupo 3 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 9, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Catión Sc³⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/021.4/s9s.JPG" },
+      { z: 22, s: "Ti", nombre: "Titanio",   masa: 48, p: 4, g: 4,  familia: "Grupo 4 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 10, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Cationes Ti²⁺, Ti⁴⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/022.17/s9s.JPG" },
+      { z: 23, s: "V",  nombre: "Vanadio",   masa: 51, p: 4, g: 5,  familia: "Grupo 5 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 11, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Cationes varios", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/023.7/s9s.JPG" },
+      { z: 24, s: "Cr", nombre: "Cromo",     masa: 52, p: 4, g: 6,  familia: "Grupo 6 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 13, 1], val: 1, conducta: "pierde", ion: "Metal de transición → Cationes Cr²⁺, Cr³⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/024.11/s9s.JPG" },
+      { z: 25, s: "Mn", nombre: "Manganeso", masa: 55, p: 4, g: 7,  familia: "Grupo 7 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 13, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Catión Mn²⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/025.6/s9s.JPG" },
+      { z: 26, s: "Fe", nombre: "Hierro",    masa: 56, p: 4, g: 8,  familia: "Grupo 8 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 14, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Cationes Fe²⁺, Fe³⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/026.32/s9s.JPG" },
+      { z: 27, s: "Co", nombre: "Cobalto",   masa: 59, p: 4, g: 9,  familia: "Grupo 9 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 15, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Cationes Co²⁺, Co³⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/027.7/s9s.JPG" },
+      { z: 28, s: "Ni", nombre: "Níquel",    masa: 59, p: 4, g: 10, familia: "Grupo 10 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 16, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Catión Ni²⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/028.11/s9s.JPG" },
+      { z: 29, s: "Cu", nombre: "Cobre",     masa: 64, p: 4, g: 11, familia: "Grupo 11 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 18, 1], val: 1, conducta: "pierde", ion: "Metal de transición → Cationes Cu⁺, Cu²⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/029.24/s9s.JPG" },
+      { z: 30, s: "Zn", nombre: "Zinc",      masa: 65, p: 4, g: 12, familia: "Grupo 12 · Metales de transición", claseFam: "fam-transicion", capas: [2, 8, 18, 2], val: 2, conducta: "pierde", ion: "Metal de transición → Catión Zn²⁺", motivoOcteto: "Metal de transición.", img: "https://periodictable.com/Samples/030.7/s9s.JPG" },
+      { z: 31, s: "Ga", nombre: "Galio",     masa: 70, p: 4, g: 13, familia: "Grupo 13 · Térreos", claseFam: "fam-tero", capas: [2, 8, 18, 3], val: 3, conducta: "pierde", ion: "Pierde 3 e⁻ → Catión Ga³⁺", motivoOcteto: "Tiene 3 electrones de valencia.", img: "https://periodictable.com/Samples/031.7/s9s.JPG" },
+      { z: 32, s: "Ge", nombre: "Germanio",  masa: 73, p: 4, g: 14, familia: "Grupo 14 · Carbonoideos", claseFam: "fam-carbonoideo", capas: [2, 8, 18, 4], val: 4, conducta: "comparte", ion: "Comparte 4 e⁻", motivoOcteto: "Tiene 4 electrones de valencia.", img: "https://periodictable.com/Samples/032.4/s9s.JPG" },
+      { z: 33, s: "As", nombre: "Arsénico",  masa: 75, p: 4, g: 15, familia: "Grupo 15 · Nitrogenoideos", claseFam: "fam-nitrogenoideo", capas: [2, 8, 18, 5], val: 5, conducta: "gana", ion: "Gana 3 e⁻ → Anión As³⁻", motivoOcteto: "Tiene 5 electrones de valencia.", img: "https://periodictable.com/Samples/033.6/s9s.JPG" },
+      { z: 34, s: "Se", nombre: "Selenio",   masa: 79, p: 4, g: 16, familia: "Grupo 16 · Anfígenos", claseFam: "fam-anfigeno", capas: [2, 8, 18, 6], val: 6, conducta: "gana", ion: "Gana 2 e⁻ → Anión Se²⁻", motivoOcteto: "Tiene 6 electrones de valencia.", img: "https://periodictable.com/Samples/034.11/s9s.JPG" },
+      { z: 35, s: "Br", nombre: "Bromo",     masa: 80, p: 4, g: 17, familia: "Grupo 17 · Halógenos", claseFam: "fam-halogeno", capas: [2, 8, 18, 7], val: 7, conducta: "gana", ion: "Gana 1 e⁻ → Anión Br⁻", motivoOcteto: "Tiene 7 electrones de valencia.", img: "https://periodictable.com/Samples/035.2/s9s.JPG" },
+      { z: 36, s: "Kr", nombre: "Kriptón",   masa: 84, p: 4, g: 18, familia: "Grupo 18 · Gases nobles", claseFam: "fam-gasnoble", capas: [2, 8, 18, 8], val: 8, conducta: "estable", ion: "No forma iones (octeto completo)", motivoOcteto: "Tiene 8 electrones en la última capa.", img: "https://periodictable.com/Samples/036.6/s9s.JPG" }
+    ];
+
+    const TEXTOS_CONDUCTA = {
+      pierde: "Pierde electrones → Catión (+)",
+      gana: "Gana electrones → Anión (−)",
+      estable: "Ya es estable (Gas noble)",
+      comparte: "Suele compartir electrones (Covalente)"
+    };
+
+    let elementoActual = ELEMENTOS[2];
+
+    const tablaContainer = document.getElementById("tabla-periodica");
+    const svgBohr = document.getElementById("svg-bohr");
+    const chkOcultar = document.getElementById("chk-ocultar-pistas");
+
+    function construirTabla() {
+      tablaContainer.innerHTML = "";
+
+      const esquina = document.createElement("div");
+      esquina.className = "cabecera-grupo";
+      esquina.textContent = "P\\G";
+      tablaContainer.appendChild(esquina);
+
+      for (let g = 1; g <= 18; g++) {
+        const cab = document.createElement("div");
+        cab.className = "cabecera-grupo";
+        cab.textContent = g;
+        tablaContainer.appendChild(cab);
+      }
+
+      for (let p = 1; p <= 4; p++) {
+        const etqP = document.createElement("div");
+        etqP.className = "etiqueta-periodo";
+        etqP.textContent = p;
+        tablaContainer.appendChild(etqP);
+
+        for (let g = 1; g <= 18; g++) {
+          const el = ELEMENTOS.find(item => item.p === p && item.g === g);
+          if (el) {
+            const celda = document.createElement("div");
+            celda.className = `celda-el ${el.claseFam}`;
+            celda.dataset.z = el.z;
+            celda.title = `${el.nombre} (Z=${el.z}) · ${el.familia}`;
+            celda.innerHTML = `<span class="z-num">${el.z}</span><span class="simb">${el.s}</span>`;
+
+            celda.addEventListener("mouseenter", () => seleccionarElemento(el.z, false));
+            celda.addEventListener("click", () => seleccionarElemento(el.z, true));
+            tablaContainer.appendChild(celda);
+          } else {
+            const hueco = document.createElement("div");
+            tablaContainer.appendChild(hueco);
+          }
+        }
+      }
+    }
+
+    function dibujarBohr(el) {
+      svgBohr.innerHTML = "";
+      const cx = 230;
+      const cy = 215;
+      const ocultar = chkOcultar.checked;
+
+      const tituloEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      tituloEl.setAttribute("x", cx);
+      tituloEl.setAttribute("y", 142);
+      tituloEl.setAttribute("text-anchor", "middle");
+      tituloEl.setAttribute("font-size", "24");
+      tituloEl.setAttribute("font-weight", "700");
+      tituloEl.setAttribute("fill", "#c2410c");
+      tituloEl.textContent = el.nombre;
+      svgBohr.appendChild(tituloEl);
+
+      const subEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      subEl.setAttribute("x", cx);
+      subEl.setAttribute("y", 295);
+      subEl.setAttribute("text-anchor", "middle");
+      subEl.setAttribute("font-size", "19");
+      subEl.setAttribute("font-weight", "600");
+      subEl.setAttribute("fill", "#0f172a");
+      subEl.textContent = ocultar ? "¿Capas y valencia?" : `Z = ${el.z} · Período ${el.p}`;
+      svgBohr.appendChild(subEl);
+
+      if (ocultar) {
+        dibujarNucleo(cx, cy, el);
+        return;
+      }
+
+      const radios = [68, 108, 148, 188];
+      el.capas.forEach((numElectrones, idx) => {
+        const r = radios[idx];
+        const esUltimaCapa = idx === el.capas.length - 1;
+
+        const orbita = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        orbita.setAttribute("cx", cx);
+        orbita.setAttribute("cy", cy);
+        orbita.setAttribute("r", r);
+        orbita.setAttribute("fill", "none");
+        orbita.setAttribute("stroke", esUltimaCapa ? "#d97706" : "#2563eb");
+        orbita.setAttribute("stroke-width", esUltimaCapa ? "2.6" : "2");
+        orbita.setAttribute("stroke-dasharray", "6,5");
+        svgBohr.appendChild(orbita);
+
+        for (let i = 0; i < numElectrones; i++) {
+          const angulo = (2 * Math.PI * i) / numElectrones - Math.PI / 2;
+          const ex = cx + r * Math.cos(angulo);
+          const ey = cy + r * Math.sin(angulo);
+
+          if (esUltimaCapa) {
+            const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            halo.setAttribute("cx", ex);
+            halo.setAttribute("cy", ey);
+            halo.setAttribute("r", "12");
+            halo.setAttribute("fill", "rgba(245, 158, 11, 0.35)");
+            svgBohr.appendChild(halo);
+          }
+
+          const electron = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          electron.setAttribute("cx", ex);
+          electron.setAttribute("cy", ey);
+          electron.setAttribute("r", esUltimaCapa ? "8.5" : "7");
+          electron.setAttribute("fill", esUltimaCapa ? "#f59e0b" : "#2563eb");
+          electron.setAttribute("stroke", esUltimaCapa ? "#78350f" : "#1e3a8a");
+          electron.setAttribute("stroke-width", "1.6");
+          svgBohr.appendChild(electron);
+        }
+      });
+
+      dibujarNucleo(cx, cy, el);
+    }
+
+    function dibujarNucleo(cx, cy, el) {
+      const neutrones = el.masa - el.z;
+      const totalVisibles = Math.min(el.z + neutrones, 24);
+      const grupoNucleo = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+      for (let i = 0; i < totalVisibles; i++) {
+        const ang = i * 2.39996;
+        const dist = Math.min(20, Math.sqrt(i) * 4.2);
+        const nx = cx + dist * Math.cos(ang);
+        const ny = cy + dist * Math.sin(ang);
+        const esProton = i % 2 === 0;
+
+        const nucleon = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        nucleon.setAttribute("cx", nx);
+        nucleon.setAttribute("cy", ny);
+        nucleon.setAttribute("r", "8.5");
+        nucleon.setAttribute("fill", esProton ? "#e86228" : "#64748b");
+        nucleon.setAttribute("stroke", "#1e293b");
+        nucleon.setAttribute("stroke-width", "1");
+        grupoNucleo.appendChild(nucleon);
+      }
+      svgBohr.appendChild(grupoNucleo);
+    }
+
+    function seleccionarElemento(z, limpiarFeedback) {
+      const el = ELEMENTOS.find(item => item.z === z);
+      if (!el) return;
+      elementoActual = el;
+
+      document.querySelectorAll(".celda-el").forEach(c => {
+        c.classList.toggle("activo", Number(c.dataset.z) === z);
+      });
+
+      const neutrones = el.masa - el.z;
+      const internos = el.z - el.val;
+
+      document.getElementById("count-p").textContent = el.z;
+      document.getElementById("count-n").textContent = neutrones;
+      document.getElementById("count-ei").textContent = internos;
+      document.getElementById("count-ev").textContent = el.val;
+      document.getElementById("badge-familia").textContent = el.familia;
+
+      if (chkOcultar.checked) {
+        document.getElementById("texto-capas").textContent = "Oculto (haz tu predicción)";
+        document.getElementById("texto-valencia").textContent = "? e⁻";
+      } else {
+        document.getElementById("texto-capas").textContent = el.capas.join(", ");
+        document.getElementById("texto-valencia").textContent = `${el.val} e⁻ (última capa)`;
+      }
+
+      document.getElementById("card-masa").textContent = el.masa;
+      document.getElementById("card-simbolo").textContent = el.s;
+      document.getElementById("card-z").textContent = el.z;
+      document.getElementById("card-nombre").textContent = el.nombre;
+
+      const zPadded = String(el.z).padStart(3, "0");
+      document.getElementById("foto-titulo").textContent = `Muestra real: ${el.nombre} (${el.s})`;
+      document.getElementById("foto-enlace").href = `https://periodictable.com/Elements/${zPadded}/index.html`;
+
+      const fotoBox = document.getElementById("foto-box");
+      fotoBox.innerHTML = `<img src="${el.img}" alt="Muestra real de ${el.nombre}" onerror="this.parentElement.innerHTML='<div class=\\'muestra-fallback\\'><strong>${el.nombre} (${el.s})</strong><br>Pulsa en &laquo;Ver ficha ↗&raquo; para abrir su fotografía en periodictable.com</div>'" />`;
+
+      document.getElementById("resumen-elemento").innerHTML =
+        `<strong>${el.familia} · Período ${el.p}.</strong> Tiene <strong>${el.val}</strong> electrón(es) de valencia (en dorado). ${el.ion}.`;
+
+      document.getElementById("elemento-objetivo-label").textContent = `Elemento: ${el.nombre} (${el.s}) · Período ${el.p}`;
+
+      const fb = document.getElementById("feedback-prediccion");
+      if (el.p > 3) {
+        fb.className = "feedback-prediccion feedback-aviso";
+        fb.innerHTML = `ℹ️ Has seleccionado <strong>${el.nombre} (${el.s})</strong>, que pertenece al <strong>período 4</strong>. Las preguntas de predicción se centran en los <strong>3 primeros períodos (Z = 1 a 18)</strong>. Pulsa <strong>Elemento aleatorio</strong> o elige uno de las filas 1, 2 o 3.`;
+      } else if (limpiarFeedback) {
+        fb.className = "feedback-prediccion";
+        fb.style.display = "none";
+      }
+
+      dibujarBohr(el);
+    }
+
+    function construirExplicacionDetallada(el) {
+      const explicacionGrupo = el.g <= 2
+        ? `Está en el <strong>grupo ${el.g}</strong>, por lo que tiene <strong>${el.val}</strong> electrón(es) en su última capa.`
+        : `Está en el <strong>grupo ${el.g}</strong> (quitando los 10 grupos centrales de transición, le corresponden <strong>${el.val}</strong> electrones de valencia).`;
+
+      return `<ul>
+        <li><strong>Número de capas (${el.p}):</strong> Como está en el <strong>período ${el.p}</strong> (fila ${el.p}), sus ${el.z} electrones se reparten en <strong>${el.p} capa(s)</strong>: <strong>(${el.capas.join(", ")})</strong>.</li>
+        <li><strong>Electrones de valencia (${el.val}):</strong> ${explicacionGrupo}</li>
+        <li><strong>Regla del octeto (${el.ion}):</strong> ${el.motivoOcteto}</li>
+      </ul>`;
+    }
+
+    document.getElementById("btn-comprobar").addEventListener("click", () => {
+      const fb = document.getElementById("feedback-prediccion");
+
+      if (elementoActual.p > 3) {
+        fb.className = "feedback-prediccion feedback-aviso";
+        fb.innerHTML = `⚠️ El <strong>${elementoActual.nombre}</strong> es del período 4. Selecciona un elemento de los <strong>períodos 1, 2 o 3</strong> (Z = 1 a 18) o pulsa <strong>Elemento aleatorio</strong>.`;
+        return;
+      }
+
+      const predCapas = document.getElementById("pred-capas").value;
+      const predVal = document.getElementById("pred-valencia").value;
+      const predIon = document.getElementById("pred-ion").value;
+
+      if (!predCapas || !predVal || !predIon) {
+        fb.className = "feedback-prediccion feedback-error";
+        fb.textContent = "Completa las tres preguntas antes de comprobar tu predicción.";
+        return;
+      }
+
+      if (chkOcultar.checked) {
+        chkOcultar.checked = false;
+        seleccionarElemento(elementoActual.z, false);
+      }
+
+      const aciertoCapas = Number(predCapas) === elementoActual.p;
+      const aciertoVal = Number(predVal) === elementoActual.val;
+      const aciertoIon = predIon === elementoActual.conducta;
+      const explicacion = construirExplicacionDetallada(elementoActual);
+
+      if (aciertoCapas && aciertoVal && aciertoIon) {
+        fb.className = "feedback-prediccion feedback-ok";
+        fb.innerHTML = `<strong>✅ ¡Muy bien! Has acertado todo sobre el ${elementoActual.nombre} (${elementoActual.s}).</strong>
+        <p style="margin-top:4px;"><strong>¿Por qué es correcto?</strong></p>
+        ${explicacion}`;
+      } else {
+        fb.className = "feedback-prediccion feedback-error";
+        fb.innerHTML = `<strong>❌ Hay algún fallo en tu predicción para el ${elementoActual.nombre} (${elementoActual.s}):</strong>
+        <ul>
+          <li><strong>Capas (Período):</strong> pusiste <em>${predCapas}</em> → ${aciertoCapas ? "✅ Correcto." : `❌ Incorrecto, es <strong>${elementoActual.p}</strong>.`}</li>
+          <li><strong>Electrones de valencia:</strong> pusiste <em>${predVal}</em> → ${aciertoVal ? "✅ Correcto." : `❌ Incorrecto, son <strong>${elementoActual.val}</strong>.`}</li>
+          <li><strong>Comportamiento (Octeto):</strong> pusiste <em>${TEXTOS_CONDUCTA[predIon]}</em> → ${aciertoIon ? "✅ Correcto." : `❌ Incorrecto, lo correcto es: <strong>${TEXTOS_CONDUCTA[elementoActual.conducta]}</strong>.`}</li>
+        </ul>
+        <p style="margin-top:6px;"><strong>Explicación paso a paso:</strong></p>
+        ${explicacion}`;
+      }
+    });
+
+    document.getElementById("btn-aleatorio").addEventListener("click", () => {
+      const primerosTresPeriodos = ELEMENTOS.filter(item => item.p <= 3);
+      const azar = primerosTresPeriodos[Math.floor(Math.random() * primerosTresPeriodos.length)];
+      document.getElementById("pred-capas").value = "";
+      document.getElementById("pred-valencia").value = "";
+      document.getElementById("pred-ion").value = "";
+      seleccionarElemento(azar.z, true);
+    });
+
+    chkOcultar.addEventListener("change", () => {
+      seleccionarElemento(elementoActual.z, false);
+    });
+
+    construirTabla();
+    seleccionarElemento(3, true);
+  </script>
+</body>
+</html>
